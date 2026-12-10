@@ -18,7 +18,7 @@ export function SecretFieldPreview({ label, envVar }: { label: string; envVar: s
         disabled
         readOnly
         value=""
-        placeholder="Configuração no servidor — indisponível aqui"
+        placeholder="Definida no servidor"
         aria-describedby={`${id}-msg`}
         className="h-11 bg-background/60 text-base md:text-sm"
       />
