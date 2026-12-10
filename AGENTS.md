@@ -28,3 +28,21 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- **No secrets in the browser.** Provider keys and webhook URLs are read only inside server
+  functions via `process.env`; never use `VITE_` for them, never persist or log them client-side.
+  Why: the user requires that API keys are never exposed in the browser.
+- **One chat adapter seam.** UI and store talk only to `ChatAdapter` (`src/services/types.ts`);
+  the active adapter is chosen in `getChatAdapter()` (`src/services/chat-service.ts`).
+  Why: swapping the mock for the real server-backed adapter must not touch screens.
+- **Integration status is declared, not assumed.** Each service file exports its
+  `IntegrationStatus`; set `connected` only after a real server-side check exists.
+  Why: the UI must never claim a connection that was not validated.
+- **Local state lives in `src/store/jarvis-store.ts`** (useSyncExternalStore + localStorage,
+  zod-validated on load); it stores conversations and preferences only.
+  Why: SSR-safe hydration and a single place to later swap for a synced backend.
+- **Styling uses the tokens and `hud-*` utilities in `src/styles.css`**; the app is dark-only.
+  Why: keeps the HUD look consistent.
+- **PWA is manifest-only** (no service worker). Why: installability was requested, offline was not.
