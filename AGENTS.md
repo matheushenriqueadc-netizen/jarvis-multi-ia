@@ -46,3 +46,11 @@ use the editor.
 - **Styling uses the tokens and `hud-*` utilities in `src/styles.css`**; the app is dark-only.
   Why: keeps the HUD look consistent.
 - **PWA is manifest-only** (no service worker). Why: installability was requested, offline was not.
+- **Private screens live under `src/routes/_authenticated/`**, gated client-side (`ssr: false`,
+  `supabase.auth.getUser()` in `route.tsx`); `/auth` is the only public route and `AppShell`
+  renders only inside the gate. Why: the Supabase session lives in the browser, not on the server.
+- **Server functions that touch private data use `requireSupabaseAuth`**; the bearer comes from
+  `attachSupabaseAuth` (`src/lib/auth-attacher.ts`) in `src/start.ts`. Never pass tokens as `data`.
+  Why: the route gate protects screens only, not the RPC endpoints.
+- **One auth listener** (`onAuthStateChange` in `__root.tsx`); sign-out goes through
+  `useSignOut()`. Why: extra listeners thrash the router and cache.

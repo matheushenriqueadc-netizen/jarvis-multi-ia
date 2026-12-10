@@ -11,7 +11,7 @@ import { DEMO_MODELS } from "@/services/models";
 import type { IntegrationStatus } from "@/services/types";
 import { useJarvis } from "@/store/jarvis-store";
 
-export const Route = createFileRoute("/")({
+export const Route = createFileRoute("/_authenticated/")({
   head: () =>
     pageHead("Painel", "Visão geral do JARVIS Multi-IA: provedores, modelos, conversas e automações."),
   component: Dashboard,
@@ -91,8 +91,8 @@ function Dashboard() {
           <p className="hud-label text-muted-foreground">Status do sistema</p>
           <p className="mt-1 font-display text-lg font-semibold">Modo demonstração ativo</p>
           <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-            A interface está funcionando, mas nenhum provedor de IA foi conectado. As respostas do
-            chat são simuladas.
+            Você entrou na sua conta, mas isso não conecta nenhuma IA: nenhum provedor foi
+            configurado e as respostas do chat são simuladas.
           </p>
         </div>
         <StatusBadge status="demo" />

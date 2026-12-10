@@ -1,18 +1,32 @@
-import { Link } from "@tanstack/react-router";
-import { History, LayoutDashboard, MessageSquare, Settings, type LucideIcon } from "lucide-react";
+import { getRouteApi, Link } from "@tanstack/react-router";
+import {
+  History,
+  LayoutDashboard,
+  LogOut,
+  MessageSquare,
+  Settings,
+  type LucideIcon,
+} from "lucide-react";
 import type { ReactNode } from "react";
 
 import { JarvisLogo } from "@/components/jarvis/logo";
 import { StatusBadge } from "@/components/jarvis/status-badge";
+import { Button } from "@/components/ui/button";
+import { useSignOut } from "@/hooks/use-sign-out";
 import { useJarvis } from "@/store/jarvis-store";
 
-const NAV: readonly { to: "/" | "/chat" | "/historico" | "/ajustes"; label: string; icon: LucideIcon }[] =
-  [
-    { to: "/", label: "Painel", icon: LayoutDashboard },
-    { to: "/chat", label: "Chat", icon: MessageSquare },
-    { to: "/historico", label: "Histórico", icon: History },
-    { to: "/ajustes", label: "Ajustes", icon: Settings },
-  ];
+const NAV: readonly {
+  to: "/" | "/chat" | "/historico" | "/ajustes";
+  label: string;
+  icon: LucideIcon;
+}[] = [
+  { to: "/", label: "Painel", icon: LayoutDashboard },
+  { to: "/chat", label: "Chat", icon: MessageSquare },
+  { to: "/historico", label: "Histórico", icon: History },
+  { to: "/ajustes", label: "Ajustes", icon: Settings },
+];
+
+const authenticatedRoute = getRouteApi("/_authenticated");
 
 const ACTIVE_OPTIONS = { exact: true, includeSearch: false } as const;
 
@@ -30,6 +44,8 @@ function Brand() {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { prefs } = useJarvis();
+  const { user } = authenticatedRoute.useRouteContext();
+  const { signOut, signingOut } = useSignOut();
 
   return (
     <div
@@ -63,15 +79,42 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="space-y-2 border-t border-sidebar-border p-4">
           <StatusBadge status="demo" />
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Nenhum provedor conectado. As respostas são simuladas.
+            Sua conta está ativa, mas nenhuma IA foi conectada. As respostas são simuladas.
           </p>
+          <div className="border-t border-sidebar-border pt-3">
+            <p className="hud-label text-muted-foreground">Conta</p>
+            <p className="mt-1 truncate text-xs" title={user.email}>
+              {user.email}
+            </p>
+            <Button
+              variant="outline"
+              size="sm"
+              className="mt-2 w-full"
+              disabled={signingOut}
+              onClick={() => void signOut()}
+            >
+              <LogOut aria-hidden="true" />
+              {signingOut ? "Saindo..." : "Sair"}
+            </Button>
+          </div>
         </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-sidebar px-4 md:hidden">
           <Brand />
-          <StatusBadge status="demo" />
+          <div className="flex shrink-0 items-center gap-2">
+            <StatusBadge status="demo" />
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Sair da conta"
+              disabled={signingOut}
+              onClick={() => void signOut()}
+            >
+              <LogOut aria-hidden="true" />
+            </Button>
+          </div>
         </header>
 
         <main id="conteudo" className="min-h-0 flex-1 overflow-y-auto">

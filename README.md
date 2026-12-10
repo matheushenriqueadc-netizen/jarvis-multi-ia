@@ -6,6 +6,22 @@ Aplicação web responsiva (mobile-first), instalável na tela inicial do Androi
 > **Estado atual: modo demonstração.** A interface é real e navegável, mas nenhum provedor de IA
 > está conectado. As respostas do chat são simuladas e sempre aparecem marcadas como tal.
 
+## Contas e acesso (Supabase Auth)
+
+- Cadastro, login e logout com e-mail e senha em `/auth` (única tela pública). O cadastro exige
+  confirmação por e-mail.
+- Painel, Chat, Histórico e Ajustes ficam em `src/routes/_authenticated/` e só abrem com sessão
+  válida; sem sessão, o app leva ao login.
+- Funções de servidor recebem o token da sessão (`src/lib/auth-attacher.ts`, registrado em
+  `src/start.ts`) e o validam com `requireSupabaseAuth`. O portão de telas não substitui essa
+  validação.
+- O navegador usa apenas a chave publicável do Supabase. A `service_role` nunca vai ao navegador.
+- **Ter conta não conecta nenhuma IA.** O chat continua em modo demonstração e as conversas
+  continuam guardadas só neste dispositivo, sem vínculo com a conta.
+- Ainda não existe "esqueci minha senha".
+- No painel do Supabase, em Authentication → URL Configuration, o endereço do app precisa estar em
+  Site URL / Redirect URLs para o link de confirmação voltar ao app.
+
 ## O que funciona de verdade
 
 - Navegação entre **Painel**, **Chat**, **Histórico** e **Ajustes** (barra inferior no celular, lateral no computador).
@@ -39,7 +55,7 @@ src/services/         contratos e adaptadores (sem segredos, sem chamadas reais)
   validation.ts       regras de validação (zod)
 src/store/            estado local: conversas e preferências
 src/components/jarvis/  componentes reutilizáveis da interface
-src/routes/           as quatro telas
+src/routes/           /auth (pública) e _authenticated/ (as quatro telas privadas)
 src/test/             testes automáticos
 ```
 

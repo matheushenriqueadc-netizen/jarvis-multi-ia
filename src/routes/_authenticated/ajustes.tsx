@@ -1,4 +1,6 @@
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 
@@ -21,13 +23,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { useSignOut } from "@/hooks/use-sign-out";
 import { pageHead } from "@/lib/seo";
+import { getServerSession } from "@/lib/session.functions";
 import { INTEGRATIONS, type IntegrationInfo } from "@/services/integrations";
 import type { IntegrationStatus } from "@/services/types";
 import { displayNameSchema } from "@/services/validation";
 import { jarvis, usageSummary, useJarvis } from "@/store/jarvis-store";
 
-export const Route = createFileRoute("/ajustes")({
+export const Route = createFileRoute("/_authenticated/ajustes")({
   head: () =>
     pageHead("Ajustes", "Configure OpenRouter, Zapier, Glama, preferências e acompanhe uso e custos."),
   component: SettingsPage,
@@ -160,6 +164,50 @@ function Stat({ label, value }: { label: string; value: string }) {
   );
 }
 
+function AccountSection() {
+  const { user } = Route.useRouteContext();
+  const { signOut, signingOut } = useSignOut();
+  const checkSession = useServerFn(getServerSession);
+  const check = useQuery({
+    queryKey: ["server-session", user.id],
+    queryFn: () => checkSession(),
+    retry: false,
+  });
+  const validated = check.data?.userId === user.id;
+
+  return (
+    <Section
+      id="sec-conta"
+      title="Conta"
+      description="Entrar na conta protege o acesso ao app. Isso não conecta nenhuma IA: o chat continua em modo demonstração."
+    >
+      <dl className="space-y-3 text-sm">
+        <div>
+          <dt className="text-xs text-muted-foreground">E-mail</dt>
+          <dd className="mt-0.5 break-all">{user.email}</dd>
+        </div>
+        <div>
+          <dt className="text-xs text-muted-foreground">Sessão no servidor</dt>
+          <dd className="mt-0.5" role="status">
+            {check.isPending ? (
+              <span className="text-muted-foreground">Verificando...</span>
+            ) : validated ? (
+              <span className="text-success">Validada pelo servidor</span>
+            ) : (
+              <span className="text-destructive">
+                O servidor não validou a sessão. Saia e entre de novo.
+              </span>
+            )}
+          </dd>
+        </div>
+      </dl>
+      <Button variant="outline" disabled={signingOut} onClick={() => void signOut()}>
+        {signingOut ? "Saindo..." : "Sair da conta"}
+      </Button>
+    </Section>
+  );
+}
+
 function SettingsPage() {
   const { conversations } = useJarvis();
   const usage = usageSummary(conversations);
@@ -174,6 +222,8 @@ function SettingsPage() {
         title="Configurações"
         description="Nenhuma integração está conectada ainda. Os campos de chave estão desativados: este aplicativo não coleta nem guarda chaves no navegador."
       />
+
+      <AccountSection />
 
       <Section
         id="sec-openrouter"

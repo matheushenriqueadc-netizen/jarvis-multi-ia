@@ -20,7 +20,7 @@ import { pageHead } from "@/lib/seo";
 import { getModel } from "@/services/models";
 import { jarvis, searchConversations, useJarvis } from "@/store/jarvis-store";
 
-export const Route = createFileRoute("/historico")({
+export const Route = createFileRoute("/_authenticated/historico")({
   validateSearch: z.object({ q: z.string().optional() }),
   head: () => pageHead("Histórico", "Busque e reabra as conversas guardadas neste dispositivo."),
   component: HistoryPage,

@@ -16,7 +16,7 @@ import { getModel, PROVIDERS } from "@/services/models";
 import { MESSAGE_MAX_LENGTH, messageInputSchema } from "@/services/validation";
 import { jarvis, useJarvis, type Message } from "@/store/jarvis-store";
 
-export const Route = createFileRoute("/chat")({
+export const Route = createFileRoute("/_authenticated/chat")({
   validateSearch: z.object({ c: z.string().optional() }),
   head: () => pageHead("Chat", "Converse com o JARVIS e escolha o modelo de IA de cada conversa."),
   component: ChatPage,
