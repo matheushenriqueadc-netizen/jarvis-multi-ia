@@ -15,7 +15,7 @@ Aplicação web responsiva (mobile-first), instalável na tela inicial do Androi
 - Preferências: nome, modelo padrão, enviar com Enter e redução de animações.
 - Conversas e preferências guardadas **só neste dispositivo** (armazenamento local do navegador).
 - Instalação na tela inicial (manifesto e ícones). Não há uso offline.
-- Validação de formulários (mensagem, nome, formato das chaves) e tratamento de erros.
+- Validação de formulários (mensagem e nome) e tratamento de erros.
 
 ## O que é demonstração (mock)
 
@@ -24,7 +24,7 @@ Aplicação web responsiva (mobile-first), instalável na tela inicial do Androi
 | Respostas do chat | Texto fixo gerado por `src/services/mock-chat-adapter.ts`. Nenhuma IA é consultada. |
 | Lista de modelos | Catálogo de exemplo em `src/services/models.ts`. Não foi consultado em nenhum provedor. |
 | OpenRouter, Zapier, Glama | **Não configurados.** Existem apenas os contratos em `src/services/`. Nenhuma chamada de rede é feita. |
-| Campos de chave nos Ajustes | Só conferem o formato. O valor não é salvo, registrado nem enviado, e o campo é limpo em seguida. |
+| Campos de chave nos Ajustes | Desativados de propósito: o navegador não coleta, guarda nem envia chaves. Mostram apenas onde a configuração ficará. |
 | Uso e custos | Contagem local de mensagens. Custo real indisponível (nenhuma chamada paga existe). |
 
 ## Estrutura

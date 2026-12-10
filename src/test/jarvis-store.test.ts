@@ -2,11 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { createMockChatAdapter } from "@/services/mock-chat-adapter";
 import { DEFAULT_MODEL_ID } from "@/services/models";
-import {
-  messageInputSchema,
-  openRouterKeySchema,
-  zapierWebhookSchema,
-} from "@/services/validation";
+import { messageInputSchema } from "@/services/validation";
 import { jarvis, searchConversations, type Conversation } from "@/store/jarvis-store";
 
 const adapter = createMockChatAdapter({ delayMs: 0 });
@@ -88,12 +84,5 @@ describe("validação de formulários", () => {
     expect(messageInputSchema.safeParse("   ").success).toBe(false);
     expect(messageInputSchema.safeParse("a".repeat(4001)).success).toBe(false);
     expect(messageInputSchema.safeParse("a".repeat(4000)).success).toBe(true);
-  });
-
-  it("confere apenas o formato das chaves", () => {
-    expect(openRouterKeySchema.safeParse("sk-or-v1-" + "a".repeat(32)).success).toBe(true);
-    expect(openRouterKeySchema.safeParse("sk-abc").success).toBe(false);
-    expect(zapierWebhookSchema.safeParse("https://hooks.zapier.com/hooks/catch/1/abc").success).toBe(true);
-    expect(zapierWebhookSchema.safeParse("http://exemplo.com/hook").success).toBe(false);
   });
 });

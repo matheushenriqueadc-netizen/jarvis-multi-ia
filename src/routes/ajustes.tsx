@@ -4,7 +4,7 @@ import { toast } from "sonner";
 
 import { ModelPicker } from "@/components/jarvis/model-picker";
 import { HudPanel, Page, PageHeader } from "@/components/jarvis/page";
-import { SecretCheckForm } from "@/components/jarvis/secret-check-form";
+import { SecretFieldPreview } from "@/components/jarvis/secret-field-preview";
 import { StatusBadge } from "@/components/jarvis/status-badge";
 import {
   AlertDialog,
@@ -24,12 +24,7 @@ import { Switch } from "@/components/ui/switch";
 import { pageHead } from "@/lib/seo";
 import { INTEGRATIONS, type IntegrationInfo } from "@/services/integrations";
 import type { IntegrationStatus } from "@/services/types";
-import {
-  displayNameSchema,
-  genericKeySchema,
-  openRouterKeySchema,
-  zapierWebhookSchema,
-} from "@/services/validation";
+import { displayNameSchema } from "@/services/validation";
 import { jarvis, usageSummary, useJarvis } from "@/store/jarvis-store";
 
 export const Route = createFileRoute("/ajustes")({
@@ -71,16 +66,6 @@ function integration(id: IntegrationInfo["id"]): IntegrationInfo {
   const found = INTEGRATIONS.find((i) => i.id === id);
   if (!found) throw new Error(`Integração desconhecida: ${id}`);
   return found;
-}
-
-function ServerNote({ envVar }: { envVar: string }) {
-  return (
-    <p className="rounded-sm border border-border bg-background/40 p-3 text-xs leading-relaxed text-muted-foreground">
-      Aguardando configuração no servidor. A chave ficará guardada como segredo do projeto (
-      <code className="font-mono text-foreground">{envVar}</code>) e nunca será exposta no
-      navegador.
-    </p>
-  );
 }
 
 function PreferencesForm() {
@@ -187,7 +172,7 @@ function SettingsPage() {
       <PageHeader
         eyebrow="Ajustes"
         title="Configurações"
-        description="Nenhuma integração está conectada ainda. Os campos de chave abaixo são uma prévia: nada é salvo nem enviado por este aplicativo."
+        description="Nenhuma integração está conectada ainda. Os campos de chave estão desativados: este aplicativo não coleta nem guarda chaves no navegador."
       />
 
       <Section
@@ -196,12 +181,7 @@ function SettingsPage() {
         description="Dá acesso a vários modelos de IA com uma única chave. Será usado para as respostas do chat."
         status={openrouter.status}
       >
-        <SecretCheckForm
-          label="Chave de API do OpenRouter"
-          placeholder="sk-or-…"
-          schema={openRouterKeySchema}
-        />
-        <ServerNote envVar={openrouter.envVar} />
+        <SecretFieldPreview label="Chave de API do OpenRouter" envVar={openrouter.envVar} />
       </Section>
 
       <Section
@@ -210,13 +190,7 @@ function SettingsPage() {
         description="Permitirá disparar automações a partir das conversas. Nenhuma automação está ativa."
         status={zapier.status}
       >
-        <SecretCheckForm
-          label="Endereço do webhook do Zapier"
-          placeholder="https://hooks.zapier.com/hooks/catch/…"
-          schema={zapierWebhookSchema}
-          inputType="url"
-        />
-        <ServerNote envVar={zapier.envVar} />
+        <SecretFieldPreview label="Endereço do webhook do Zapier" envVar={zapier.envVar} />
       </Section>
 
       <Section
@@ -225,8 +199,7 @@ function SettingsPage() {
         description="Será usado para consultar a lista atualizada de modelos. Hoje o app mostra um catálogo de exemplo."
         status={glama.status}
       >
-        <SecretCheckForm label="Chave de API do Glama" placeholder="Chave do Glama" schema={genericKeySchema} />
-        <ServerNote envVar={glama.envVar} />
+        <SecretFieldPreview label="Chave de API do Glama" envVar={glama.envVar} />
       </Section>
 
       <Section
