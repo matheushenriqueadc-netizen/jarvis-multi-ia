@@ -22,6 +22,13 @@ export const INTEGRATIONS: readonly IntegrationInfo[] = [
     envVar: "OPENROUTER_API_KEY",
   },
   {
+    id: "freellmapi",
+    name: "FreeLLMAPI",
+    purpose: "Roteamento automático e fallback entre provedores",
+    status: FREELLMAPI_STATUS,
+    envVar: "FREELLMAPI_BASE_URL + FREELLMAPI_API_KEY",
+  },
+  {
     id: "zapier",
     name: "Zapier",
     purpose: "Automações",
