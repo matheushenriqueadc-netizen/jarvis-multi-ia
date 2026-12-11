@@ -80,5 +80,12 @@ export async function requestOpenRouterCompletion({
     throw new Error("O modelo retornou uma resposta vazia ou em formato não suportado.");
   }
 
-  return { content: content.trim(), modelId };
+  const selectedModelId = (payload as { model?: unknown }).model;
+  return {
+    content: content.trim(),
+    modelId:
+      typeof selectedModelId === "string" && selectedModelId.trim()
+        ? selectedModelId
+        : modelId,
+  };
 }
