@@ -29,7 +29,11 @@ export async function postZapierWebhook({
     throw new Error("O endereço do webhook do Zapier é inválido.");
   }
 
-  if (destination.protocol !== "https:") {\n    throw new Error("O webhook do Zapier precisa usar HTTPS.");\n  }\n\n  if (!isOfficialCatchHook(destination)) {
+  if (destination.protocol !== "https:") {
+    throw new Error("O webhook do Zapier precisa usar HTTPS.");
+  }
+
+  if (!isOfficialCatchHook(destination)) {
     throw new Error("Use um endereço oficial de webhook do Zapier (hooks.zapier.com).");
   }
 
