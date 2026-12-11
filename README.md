@@ -3,94 +3,54 @@
 Painel pessoal, em português do Brasil, para conversar com vários modelos de IA em um só lugar.
 Aplicação web responsiva (mobile-first), instalável na tela inicial do Android.
 
-> **Estado atual: modo demonstração.** A interface é real e navegável, mas nenhum provedor de IA
-> está conectado. As respostas do chat são simuladas e sempre aparecem marcadas como tal.
+> **Estado desta branch:** o chat já está conectado ao OpenRouter por uma função de servidor autenticada.
+> Para receber respostas reais, configure `OPENROUTER_API_KEY` no ambiente de servidor. Nenhuma chave
+> é necessária ou aceita no navegador.
 
 ## Contas e acesso (Supabase Auth)
 
-- Cadastro, login e logout com e-mail e senha em `/auth` (única tela pública). O cadastro exige
-  confirmação por e-mail.
-- Painel, Chat, Histórico e Ajustes ficam em `src/routes/_authenticated/` e só abrem com sessão
-  válida; sem sessão, o app leva ao login.
-- Funções de servidor recebem o token da sessão (`src/lib/auth-attacher.ts`, registrado em
-  `src/start.ts`) e o validam com `requireSupabaseAuth`. O portão de telas não substitui essa
-  validação.
+- Cadastro, login e logout com e-mail e senha em `/auth` (única tela pública). O cadastro exige confirmação por e-mail.
+- Painel, Chat, Histórico e Ajustes ficam em `src/routes/_authenticated/` e só abrem com sessão válida.
+- A função do OpenRouter exige `requireSupabaseAuth`; sem token válido a chamada é recusada no servidor.
 - O navegador usa apenas a chave publicável do Supabase. A `service_role` nunca vai ao navegador.
-- **Ter conta não conecta nenhuma IA.** O chat continua em modo demonstração e as conversas
-  continuam guardadas só neste dispositivo, sem vínculo com a conta.
+- Conversas e preferências continuam guardadas só neste dispositivo (localStorage); ainda não há sincronização entre dispositivos.
 - Ainda não existe "esqueci minha senha".
-- No painel do Supabase, em Authentication → URL Configuration, o endereço do app precisa estar em
-  Site URL / Redirect URLs para o link de confirmação voltar ao app.
+- No Supabase, em Authentication → URL Configuration, o endereço do app precisa estar em Site URL / Redirect URLs.
 
-## O que funciona de verdade
+## Integração OpenRouter
 
-- Navegação entre **Painel**, **Chat**, **Histórico** e **Ajustes** (barra inferior no celular, lateral no computador).
-- Chat: escrever e enviar mensagens, iniciar nova conversa, escolher provedor e modelo, estados de
-  carregamento e de erro (envie `/erro` para ver o erro e o botão "Tentar novamente").
-- Histórico: lista, busca por título e conteúdo (ignora acentos), abrir e apagar conversas.
-- Preferências: nome, modelo padrão, enviar com Enter e redução de animações.
-- Conversas e preferências guardadas **só neste dispositivo** (armazenamento local do navegador).
-- Instalação na tela inicial (manifesto e ícones). Não há uso offline.
-- Validação de formulários (mensagem e nome) e tratamento de erros.
+- O navegador chama `src/lib/openrouter.functions.ts`; a chave é lida exclusivamente por `process.env.OPENROUTER_API_KEY` no handler.
+- O cliente HTTP fica em `src/services/openrouter-core.ts`, com timeout, validação da resposta e mensagens de erro sem expor o corpo privado do provedor.
+- O adaptador real é selecionado em `src/services/chat-service.ts`.
+- A entrada é validada: modelo conhecido, mensagens com limite individual, até 30 turnos e 20.000 caracteres no total.
+- A chamada tem limite de saída de 2.048 tokens para reduzir consumo.
+- O modelo NVIDIA Nemotron 3 Ultra está no catálogo com o ID `nvidia/nemotron-3-ultra-550b-a55b:free`. A disponibilidade e os limites da variante gratuita dependem do OpenRouter e podem mudar.
+- A integração só funcionará depois de adicionar o segredo e publicar esta branch no ambiente que hospeda as funções de servidor.
 
-## O que é demonstração (mock)
+## O que ainda não está integrado
 
-| Item | Situação |
+| Componente | Estado |
 | --- | --- |
-| Respostas do chat | Texto fixo gerado por `src/services/mock-chat-adapter.ts`. Nenhuma IA é consultada. |
-| Lista de modelos | Catálogo de exemplo em `src/services/models.ts`. Não foi consultado em nenhum provedor. |
-| OpenRouter, Zapier, Glama | **Não configurados.** Existem apenas os contratos em `src/services/`. Nenhuma chamada de rede é feita. |
-| Campos de chave nos Ajustes | Desativados de propósito: o navegador não coleta, guarda nem envia chaves. Mostram apenas onde a configuração ficará. |
-| Uso e custos | Contagem local de mensagens. Custo real indisponível (nenhuma chamada paga existe). |
+| OpenRouter | Código integrado; aguarda `OPENROUTER_API_KEY` e deploy para teste real |
+| Nemotron 3 Ultra | Opção no catálogo; depende da disponibilidade do modelo no OpenRouter |
+| Glama | Não conectado; o conector Glama disponível nesta sessão retornou endpoint indisponível |
+| Zapier | Não conectado; ainda não há webhook configurado |
+| Histórico na nuvem | Não implementado; permanece no dispositivo |
 
-## Estrutura
+## Segurança
 
-```text
-src/services/         contratos e adaptadores (sem segredos, sem chamadas reais)
-  types.ts            ChatAdapter e os status de integração
-  chat-service.ts     ponto único de troca do adaptador de chat (hoje: mock)
-  mock-chat-adapter.ts  adaptador de demonstração
-  openrouter.ts       futuro adaptador real (hoje recusa: "não configurado")
-  zapier.ts, glama.ts futuras integrações
-  validation.ts       regras de validação (zod)
-src/store/            estado local: conversas e preferências
-src/components/jarvis/  componentes reutilizáveis da interface
-src/routes/           /auth (pública) e _authenticated/ (as quatro telas privadas)
-src/test/             testes automáticos
-```
-
-## Variáveis de ambiente
-
-Veja `.env.example`. Nenhuma é lida nesta versão. Todas são **somente de servidor**:
-
-| Variável | Para quê |
-| --- | --- |
-| `OPENROUTER_API_KEY` | Respostas dos modelos de IA |
-| `ZAPIER_WEBHOOK_URL` | Disparo de automações |
-| `GLAMA_API_KEY` | Consulta de modelos |
-
-Regras: nunca usar o prefixo `VITE_` (ele envia o valor ao navegador), nunca colocar valores no
-código nem em arquivos versionados. No Lovable, os valores ficam em **Configurações do projeto → Segredos**.
-
-## Próximos passos para conectar com segurança
-
-1. Cadastrar `OPENROUTER_API_KEY` nos segredos do projeto.
-2. Criar a função de servidor `src/lib/openrouter.functions.ts` (`createServerFn`), que lê a chave
-   com `process.env` dentro do handler e chama o OpenRouter. Neste projeto (TanStack Start) as
-   funções de servidor fazem o papel das Edge Functions do Supabase: o segredo fica no servidor do
-   mesmo jeito e o navegador nunca o vê.
-3. Fazer `openRouterChatAdapter` chamar essa função e trocá-lo em `getChatAdapter()`
-   (`src/services/chat-service.ts`). Só então mudar o status para "Conectado".
-4. Repetir o padrão para Glama (lista de modelos) e Zapier (automações).
-5. Opcional: ativar o Lovable Cloud para contas de usuário e histórico sincronizado entre
-   dispositivos. Antes de abrir o app a outras pessoas, exigir login nas funções de servidor,
-   para ninguém gastar os créditos da sua chave.
-6. GitHub: no editor do Lovable, conectar o projeto ao GitHub para sincronizar o código.
+- Nunca coloque `OPENROUTER_API_KEY` em código, no chat, no GitHub ou em variável com prefixo `VITE_`.
+- Cadastre o segredo no painel do provedor de hospedagem como variável de ambiente exclusivamente server-side.
+- A função valida a sessão Supabase antes de usar a chave.
+- Não foi adicionada chave real, não foi executado deploy e não houve migração ou alteração no banco remoto.
 
 ## Desenvolvimento
 
 ```sh
 bun install
-bun run dev      # servidor local
-bun run test     # testes automáticos
+bun run dev
+bun run test
+bun run build
 ```
+
+Os testes ficam em `src/test/`. O workflow de CI executa testes e build em Pull Requests e atualizações desta branch.
