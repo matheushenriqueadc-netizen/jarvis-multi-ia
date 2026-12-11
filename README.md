@@ -54,7 +54,7 @@ Painel pessoal em português do Brasil para conversar com modelos de IA em uma i
 
 ## Segurança e publicação
 
-- Nunca coloque `OPENROUTER_API_KEY`, `ZAPIER_WEBHOOK_URL` ou tokens em código, no chat, no GitHub ou em variáveis com prefixo `VITE_`.
+- Nunca coloque `OPENROUTER_API_KEY`, `FREELLMAPI_API_KEY`, `ZAPIER_WEBHOOK_URL`, `GLAMA_API_KEY` ou tokens em código, no chat, no GitHub ou em variáveis com prefixo `VITE_`.
 - Cadastre segredos no ambiente de hospedagem como variáveis server-side.
 - Não houve inclusão de chaves reais, deploy, publicação, migração ou alteração no banco remoto nesta branch.
 - O PR deve ser revisado e aprovado antes de qualquer merge em `main`.
