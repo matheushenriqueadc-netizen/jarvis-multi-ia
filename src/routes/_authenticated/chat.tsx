@@ -83,6 +83,8 @@ function ChatPage() {
   }
 
   function changeModel(next: string) {
+    const nextProvider = getModel(next)?.providerId;
+    if (nextProvider) setProviderId(nextProvider);
     if (conversation) jarvis.setConversationModel(conversation.id, next);
     else setDraftModel(next);
   }
@@ -149,7 +151,7 @@ function ChatPage() {
         </div>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <ProviderPicker value={selectedProviderId} onChange={changeProvider} />
-          <ModelPicker providerId={providerId} value={modelId} onChange={changeModel} />
+          <ModelPicker providerId={selectedProviderId} value={modelId} onChange={changeModel} />
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs leading-relaxed text-muted-foreground">
           <StatusBadge status="awaiting_setup" />
