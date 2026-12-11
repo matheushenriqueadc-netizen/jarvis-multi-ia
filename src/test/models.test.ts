@@ -23,3 +23,17 @@ describe("Nemotron model catalog", () => {
     ).toBe(true);
   });
 });
+
+
+describe("FreeLLMAPI model catalog", () => {
+  it("exposes the automatic routing model under the FreeLLMAPI provider", () => {
+    expect(getModel("auto")).toMatchObject({
+      id: "auto",
+      name: "Automático (roteamento inteligente)",
+      vendor: "FreeLLMAPI",
+      providerId: "freellmapi",
+    });
+    expect(isKnownModel("auto")).toBe(true);
+    expect(modelsForProvider("freellmapi").map((model) => model.id)).toContain("auto");
+  });
+});
