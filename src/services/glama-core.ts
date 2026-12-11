@@ -1,17 +1,3 @@
-interface GlamaServerRecord {
-  id: string;
-  name: string;
-  namespace: string;
-  slug: string;
-  description?: string | null;
-  url: string;
-  repository?: { url?: string } | null;
-  tools?: Array<{ name?: string }>;
-  spdxLicense?: { name?: string; url?: string } | null;
-  qualityScore?: number | null;
-  isBoosted?: boolean;
-}
-
 export interface GlamaServerSearchResult {
   id: string;
   name: string;
@@ -42,10 +28,15 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isTrustedHttpsUrl(value: unknown, hostname: string): value is string {
   if (typeof value !== "string") return false;
+
   try {
     const url = new URL(value);
-    return url.protocol === "https:" && url.hostname === hostname &&
-      url.username === "" && url.password === "";
+    return (
+      url.protocol === "https:" &&
+      url.hostname === hostname &&
+      url.username === "" &&
+      url.password === ""
+    );
   } catch {
     return false;
   }
@@ -53,17 +44,21 @@ function isTrustedHttpsUrl(value: unknown, hostname: string): value is string {
 
 function parseServer(value: unknown): GlamaServerSearchResult | null {
   if (!isRecord(value)) return null;
+
   if (
     typeof value.id !== "string" ||
     typeof value.name !== "string" ||
     typeof value.namespace !== "string" ||
     typeof value.slug !== "string" ||
     !isTrustedHttpsUrl(value.url, "glama.ai")
-  ) return null;
+  ) {
+    return null;
+  }
 
-  const repository = isRecord(value.repository) && isTrustedHttpsUrl(value.repository.url, "github.com")
-    ? value.repository.url
-    : undefined;
+  const repository =
+    isRecord(value.repository) && isTrustedHttpsUrl(value.repository.url, "github.com")
+      ? value.repository.url
+      : undefined;
   const license = isRecord(value.spdxLicense) ? value.spdxLicense : undefined;
   const tools = Array.isArray(value.tools) ? value.tools : [];
 
@@ -91,11 +86,20 @@ export async function searchGlamaServers({
   query,
   first = 10,
   fetcher = fetch,
-}: GlamaSearchInput): Promise<{ servers: GlamaServerSearchResult[]; hasNextPage: boolean; endCursor: string | null }> {
+}: GlamaSearchInput): Promise<{
+  servers: GlamaServerSearchResult[];
+  hasNextPage: boolean;
+  endCursor: string | null;
+}> {
   if (!apiKey.trim()) throw new Error("Glama não está configurado no servidor.");
+
   const normalizedQuery = query.trim();
-  if (!normalizedQuery) throw new Error("Informe um termo de pesquisa para consultar o diretório Glama.");
-  if (normalizedQuery.length > 120) throw new Error("A pesquisa deve ter no máximo 120 caracteres.");
+  if (!normalizedQuery) {
+    throw new Error("Informe um termo de pesquisa para consultar o diretório Glama.");
+  }
+  if (normalizedQuery.length > 120) {
+    throw new Error("A pesquisa deve ter no máximo 120 caracteres.");
+  }
   if (!Number.isInteger(first) || first < 1 || first > 20) {
     throw new Error("A quantidade de resultados solicitada é inválida.");
   }
