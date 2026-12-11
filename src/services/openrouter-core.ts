@@ -32,7 +32,7 @@ export async function requestOpenRouterCompletion({
         "HTTP-Referer": "https://jarvis-multi-ia.lovable.app",
         "X-Title": "JARVIS Multi-IA",
       },
-      body: JSON.stringify({ model: modelId, messages, temperature: 0.7 }),
+      body: JSON.stringify({ model: modelId, messages, temperature: 0.7, max_tokens: 2048 }),
       signal: AbortSignal.timeout(45_000),
     });
   } catch {
