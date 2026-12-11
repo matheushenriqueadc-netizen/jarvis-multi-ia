@@ -22,7 +22,7 @@ export async function postZapierWebhook({
     throw new Error("O webhook do Zapier precisa usar HTTPS.");
   }
 
-  if (destination.hostname !== "hooks.zapier.com") {
+  if (destination.hostname !== "hooks.zapier.com" || !destination.pathname.startsWith("/hooks/catch/")) {
     throw new Error("Use um endereço oficial de webhook do Zapier (hooks.zapier.com).");
   }
 
@@ -30,6 +30,7 @@ export async function postZapierWebhook({
   try {
     response = await fetcher(destination.toString(), {
       method: "POST",
+      redirect: "error",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ event, payload }),
       signal: AbortSignal.timeout(10_000),
