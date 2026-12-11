@@ -23,6 +23,13 @@ export const PROVIDERS: readonly ProviderInfo[] = [
  */
 export const DEMO_MODELS: readonly ModelInfo[] = [
   {
+    id: "openrouter/free",
+    name: "Automático (gratuito)",
+    vendor: "OpenRouter",
+    providerId: "openrouter",
+    description: "Seleciona automaticamente um modelo gratuito disponível; sujeito a limites e disponibilidade",
+  },
+  {
     id: "openai/gpt-4o-mini",
     name: "GPT-4o mini",
     vendor: "OpenAI",
@@ -80,7 +87,7 @@ export const DEMO_MODELS: readonly ModelInfo[] = [
   },
 ];
 
-export const DEFAULT_MODEL_ID = "openai/gpt-4o-mini";
+export const DEFAULT_MODEL_ID = "openrouter/free";
 
 export function isKnownModel(id: string): boolean {
   return DEMO_MODELS.some((m) => m.id === id);
