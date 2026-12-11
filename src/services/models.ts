@@ -12,7 +12,7 @@ export interface ModelInfo {
   description: string;
 }
 
-export const PROVIDERS: readonly ProviderInfo[] = [{ id: "openrouter", name: "OpenRouter" }];
+export const PROVIDERS: readonly ProviderInfo[] = [\n  { id: "openrouter", name: "OpenRouter" },\n  { id: "freellmapi", name: "FreeLLMAPI" },\n];
 
 /**
  * Catálogo de DEMONSTRAÇÃO. Serve para exercitar o seletor de modelos.
