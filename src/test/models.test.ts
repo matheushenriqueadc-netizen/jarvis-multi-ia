@@ -29,7 +29,7 @@ describe("FreeLLMAPI model catalog", () => {
   it("exposes the automatic routing model under the FreeLLMAPI provider", () => {
     expect(getModel("auto")).toMatchObject({
       id: "auto",
-      name: "Automático (roteamento inteligente)",
+      name: "Automático (FreeLLMAPI)",
       vendor: "FreeLLMAPI",
       providerId: "freellmapi",
     });
@@ -51,7 +51,7 @@ describe("OpenRouter free routing", () => {
   });
 });
 
-describe("free-only selectable catalog", () => {
+describe("selectable model catalog", () => {
   it("keeps legacy paid models readable but prevents selecting them", () => {
     expect(getModel("openai/gpt-4o-mini")?.name).toBe("GPT-4o mini");
     expect(isKnownModel("openai/gpt-4o-mini")).toBe(true);
