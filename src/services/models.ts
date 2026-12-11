@@ -61,6 +61,13 @@ export const DEMO_MODELS: readonly ModelInfo[] = [
     providerId: "openrouter",
     description: "Código e raciocínio",
   },
+  {
+    id: "nvidia/nemotron-3-ultra-550b-a55b:free",
+    name: "Nemotron 3 Ultra (gratuito)",
+    vendor: "NVIDIA",
+    providerId: "openrouter",
+    description: "Raciocínio e ferramentas; variante gratuita sujeita à disponibilidade do OpenRouter",
+  },
 ];
 
 export const DEFAULT_MODEL_ID = "openai/gpt-4o-mini";
