@@ -38,7 +38,7 @@ export const INTEGRATIONS: readonly IntegrationInfo[] = [
   {
     id: "glama",
     name: "Glama",
-    purpose: "Consulta de modelos",
+    purpose: "Busca no diretório de servidores MCP",
     status: GLAMA_STATUS,
     envVar: "GLAMA_API_KEY",
   },
