@@ -55,3 +55,27 @@ describe("requestOpenRouterCompletion", () => {
     })).rejects.toThrow("OpenRouter recusou a autenticação");
   });
 });
+
+it("reports the concrete model selected by OpenRouter's free router", async () => {
+    const fetcher = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          model: "meta-llama/llama-3.3-70b-instruct:free",
+          choices: [{ message: { role: "assistant", content: "Resposta gratuita" } }],
+        }),
+        { status: 200 },
+      ),
+    );
+
+    const result = await requestOpenRouterCompletion({
+      apiKey: "server-secret",
+      modelId: "openrouter/free",
+      messages: [{ role: "user", content: "Olá" }],
+      fetcher,
+    });
+
+    expect(result).toEqual({
+      content: "Resposta gratuita",
+      modelId: "meta-llama/llama-3.3-70b-instruct:free",
+    });
+  });
