@@ -84,3 +84,22 @@ describe("requestFreeLLMAPICompletion", () => {
       .rejects.toThrow("resposta válida");
   });
 });
+
+it("reports the concrete model selected by FreeLLMAPI auto routing", async () => {
+    const fetcher = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          model: "google/gemini-2.5-flash",
+          choices: [{ message: { content: "Resposta roteada" } }],
+        }),
+        { status: 200 },
+      ),
+    );
+
+    const result = await requestFreeLLMAPICompletion({ ...input, fetcher });
+
+    expect(result).toEqual({
+      content: "Resposta roteada",
+      modelId: "google/gemini-2.5-flash",
+    });
+  });
