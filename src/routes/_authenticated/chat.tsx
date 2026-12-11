@@ -157,6 +157,9 @@ function ChatPage() {
           <StatusBadge status="awaiting_setup" />
           <span>
             OpenRouter e FreeLLMAPI são chamados exclusivamente pelo servidor. Selecione o provedor e configure as respectivas variáveis secretas para habilitar respostas reais.
+            {selectedProviderId === "freellmapi"
+              ? " Atenção: a instância FreeLLMAPI pode usar provedores pagos, conforme sua configuração."
+              : ""}
           </span>
         </div>
       </header>
