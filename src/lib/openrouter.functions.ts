@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { getModel, isKnownModel } from "@/services/models";
+import { getModel, isSelectableModel } from "@/services/models";
 import { requestFreeLLMAPICompletion } from "@/services/freellmapi-core";
 import { requestOpenRouterCompletion } from "@/services/openrouter-core";
 
@@ -21,7 +21,7 @@ export const sendOpenRouterMessage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(chatInputSchema)
   .handler(async ({ data }) => {
-    if (!isKnownModel(data.modelId)) {
+    if (!isSelectableModel(data.modelId)) {
       throw new Error("O modelo selecionado não está disponível no catálogo.");
     }
 
