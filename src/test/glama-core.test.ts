@@ -62,4 +62,23 @@ describe("searchGlamaServers", () => {
     await expect(searchGlamaServers({ apiKey: "glm-secret", query: "mcp", fetcher: malformed }))
       .rejects.toThrow("resposta inválida");
   });
+  it("drops directory records with unsafe listing or repository URLs", async () => {
+    const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      servers: [
+        {
+          id: "safe123456",
+          name: "Safe server",
+          namespace: "example",
+          slug: "safe",
+          url: "javascript:alert(1)",
+          repository: { url: "https://evil.example/repo" },
+          tools: [],
+        },
+      ],
+    }), { status: 200 }));
+
+    const result = await searchGlamaServers({ apiKey: "glm-secret", query: "safe", fetcher });
+    expect(result.servers).toEqual([]);
+  });
+
 });
