@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { getModel, isKnownModel, modelsForProvider } from "@/services/models";
+import { DEFAULT_MODEL_ID, getModel, isKnownModel, modelsForProvider } from "@/services/models";
 
 describe("Nemotron model catalog", () => {
   it("includes the free Nemotron 3 Ultra OpenRouter model", () => {
@@ -35,5 +35,18 @@ describe("FreeLLMAPI model catalog", () => {
     });
     expect(isKnownModel("auto")).toBe(true);
     expect(modelsForProvider("freellmapi").map((model) => model.id)).toContain("auto");
+  });
+});
+
+describe("OpenRouter free routing", () => {
+  it("uses OpenRouter's free-model router as the default model", () => {
+    expect(DEFAULT_MODEL_ID).toBe("openrouter/free");
+    expect(getModel("openrouter/free")).toMatchObject({
+      id: "openrouter/free",
+      name: "Automático (gratuito)",
+      vendor: "OpenRouter",
+      providerId: "openrouter",
+    });
+    expect(isKnownModel("openrouter/free")).toBe(true);
   });
 });
