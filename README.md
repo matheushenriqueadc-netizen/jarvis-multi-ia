@@ -23,6 +23,15 @@ Painel pessoal em português do Brasil para conversar com modelos de IA em uma i
 - Nemotron 3 Ultra está listado como `nvidia/nemotron-3-ultra-550b-a55b:free`; disponibilidade e limites gratuitos dependem do OpenRouter e podem mudar.
 - O catálogo atual é estático/de demonstração; não é uma listagem dinâmica do catálogo OpenRouter.
 
+## Glama MCP directory
+
+- Em Ajustes → Glama, o usuário autenticado pode pesquisar servidores MCP no diretório oficial do Glama.
+- A função de servidor usa `GLAMA_API_KEY` apenas no backend; a chave nunca é enviada ao navegador.
+- Os resultados exibem nome, descrição, ferramentas, licença, qualidade do schema e links oficiais do Glama e do repositório.
+- A API do diretório exige atribuição visível ao Glama e link para cada listagem; a interface inclui esses créditos.
+- Resultados de descoberta não instalam nem executam servidores. Ainda não existe runtime MCP no JARVIS.
+- Configure `GLAMA_API_KEY` como segredo server-side. Sem a chave, a interface informa que a integração aguarda configuração.
+
 ## Zapier
 
 - `src/lib/zapier.functions.ts` exige sessão Supabase válida antes de enviar eventos.
@@ -39,9 +48,9 @@ Painel pessoal em português do Brasil para conversar com modelos de IA em uma i
 | OpenRouter | Código integrado; aguarda `OPENROUTER_API_KEY` e deploy para teste real |
 | Nemotron 3 Ultra | Presente no catálogo; disponibilidade depende do OpenRouter |
 | Zapier | Código integrado; aguarda `ZAPIER_WEBHOOK_URL` e teste real |
-| Glama | Não integrado; o conector disponível para esta sessão está indisponível |
+| Glama | Busca no diretório MCP integrada; aguarda `GLAMA_API_KEY` e deploy |
 | Histórico na nuvem | Não implementado; dados permanecem no dispositivo |
-| MCP | Ainda não há runtime/registry MCP conectado ao aplicativo |
+| MCP | Descoberta de servidores Glama disponível; execução de ferramentas MCP ainda não implementada |
 
 ## Segurança e publicação
 
