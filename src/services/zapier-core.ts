@@ -5,6 +5,17 @@ interface ZapierWebhookInput {
   fetcher?: typeof fetch;
 }
 
+function isOfficialCatchHook(destination: URL): boolean {
+  return (
+    destination.protocol === "https:" &&
+    destination.hostname === "hooks.zapier.com" &&
+    destination.port === "" &&
+    destination.username === "" &&
+    destination.password === "" &&
+    /^\/hooks\/catch\/[^/]+\/[^/]+\/?$/.test(destination.pathname)
+  );
+}
+
 export async function postZapierWebhook({
   webhookUrl,
   event,
@@ -18,11 +29,7 @@ export async function postZapierWebhook({
     throw new Error("O endereço do webhook do Zapier é inválido.");
   }
 
-  if (destination.protocol !== "https:") {
-    throw new Error("O webhook do Zapier precisa usar HTTPS.");
-  }
-
-  if (destination.hostname !== "hooks.zapier.com" || !destination.pathname.startsWith("/hooks/catch/")) {
+  if (!isOfficialCatchHook(destination)) {
     throw new Error("Use um endereço oficial de webhook do Zapier (hooks.zapier.com).");
   }
 
