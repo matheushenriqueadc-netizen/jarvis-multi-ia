@@ -102,7 +102,13 @@ it("reports the concrete model selected by FreeLLMAPI auto routing", async () =>
       ),
     );
 
-    const result = await requestFreeLLMAPICompletion({ ...input, fetcher });
+    const result = await requestFreeLLMAPICompletion({
+      baseUrl: "https://llm.example.com/",
+      apiKey: "freellmapi-test-token",
+      modelId: "auto",
+      messages: [{ role: "user", content: "Olá" }],
+      fetcher,
+    });
 
     expect(result).toEqual({
       content: "Resposta roteada",
