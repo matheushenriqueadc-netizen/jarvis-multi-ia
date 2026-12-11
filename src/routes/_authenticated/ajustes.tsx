@@ -388,7 +388,7 @@ function SettingsPage() {
       <Section
         id="sec-glama"
         title="Glama"
-        description="A integração Glama ainda não está ativa; o catálogo disponível no momento é estático e não representa disponibilidade em tempo real."
+        description="Pesquise servidores MCP no diretório Glama. A busca exige GLAMA_API_KEY; descobrir um servidor não o instala nem executa."
         status={glama.status}
       >
         <SecretFieldPreview label="Chave de API do Glama" envVar={glama.envVar} />
