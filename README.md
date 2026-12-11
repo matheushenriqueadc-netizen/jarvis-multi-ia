@@ -27,14 +27,14 @@ Aplicação web responsiva (mobile-first), instalável na tela inicial do Androi
 - O modelo NVIDIA Nemotron 3 Ultra está no catálogo com o ID `nvidia/nemotron-3-ultra-550b-a55b:free`. A disponibilidade e os limites da variante gratuita dependem do OpenRouter e podem mudar.
 - A integração só funcionará depois de adicionar o segredo e publicar esta branch no ambiente que hospeda as funções de servidor.
 
-## O que ainda não está integrado
+## Integração Zapier\n\n- A função `src/lib/zapier.functions.ts` exige sessão Supabase válida antes de disparar eventos.\n- O webhook fica em `ZAPIER_WEBHOOK_URL`, exclusivamente no servidor.\n- O cliente valida HTTPS, host oficial `hooks.zapier.com`, caminho de Catch Hook, bloqueia redirects, aplica timeout e não revela respostas privadas do provedor.\n- Eventos disponíveis: `jarvis.test` e `conversation.completed`. O envio é explícito; conversas não são compartilhadas automaticamente.\n- Em Ajustes → Zapier, siga as instruções para criar um Zap com Webhooks by Zapier → Catch Hook, configurar a URL como segredo do servidor e usar o botão de teste.\n\n## O que ainda não está integrado
 
 | Componente | Estado |
 | --- | --- |
 | OpenRouter | Código integrado; aguarda `OPENROUTER_API_KEY` e deploy para teste real |
 | Nemotron 3 Ultra | Opção no catálogo; depende da disponibilidade do modelo no OpenRouter |
 | Glama | Não conectado; o conector Glama disponível nesta sessão retornou endpoint indisponível |
-| Zapier | Não conectado; ainda não há webhook configurado |
+| Zapier | Webhook server-side implementado; aguarda URL `ZAPIER_WEBHOOK_URL` e teste na hospedagem |
 | Histórico na nuvem | Não implementado; permanece no dispositivo |
 
 ## Segurança
