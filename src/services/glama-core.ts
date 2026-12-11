@@ -40,6 +40,17 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
+function isTrustedHttpsUrl(value: unknown, hostname: string): value is string {
+  if (typeof value !== "string") return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && url.hostname === hostname &&
+      url.username === "" && url.password === "";
+  } catch {
+    return false;
+  }
+}
+
 function parseServer(value: unknown): GlamaServerSearchResult | null {
   if (!isRecord(value)) return null;
   if (
@@ -47,10 +58,10 @@ function parseServer(value: unknown): GlamaServerSearchResult | null {
     typeof value.name !== "string" ||
     typeof value.namespace !== "string" ||
     typeof value.slug !== "string" ||
-    typeof value.url !== "string"
+    !isTrustedHttpsUrl(value.url, "glama.ai")
   ) return null;
 
-  const repository = isRecord(value.repository) && typeof value.repository.url === "string"
+  const repository = isRecord(value.repository) && isTrustedHttpsUrl(value.repository.url, "github.com")
     ? value.repository.url
     : undefined;
   const license = isRecord(value.spdxLicense) ? value.spdxLicense : undefined;
