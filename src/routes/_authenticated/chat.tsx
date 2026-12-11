@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { pageHead } from "@/lib/seo";
 import { cn } from "@/lib/utils";
-import { getModel, PROVIDERS } from "@/services/models";
+import { getModel, modelsForProvider, PROVIDERS } from "@/services/models";
 import { MESSAGE_MAX_LENGTH, messageInputSchema } from "@/services/validation";
 import { jarvis, useJarvis, type Message } from "@/store/jarvis-store";
 
@@ -66,6 +66,7 @@ function ChatPage() {
   const [formError, setFormError] = useState<string | null>(null);
 
   const modelId = conversation?.modelId ?? draftModel ?? prefs.defaultModelId;
+  const selectedProviderId = getModel(modelId)?.providerId ?? providerId;
   const isPending = conversation ? pending[conversation.id] === true : false;
   const replyError = conversation ? errors[conversation.id] : undefined;
   const messages = conversation?.messages ?? [];
@@ -74,6 +75,12 @@ function ChatPage() {
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "end" });
   }, [messages.length, isPending, replyError]);
+
+  function changeProvider(next: string) {
+    setProviderId(next);
+    const firstModel = modelsForProvider(next)[0];
+    if (firstModel) changeModel(firstModel.id);
+  }
 
   function changeModel(next: string) {
     if (conversation) jarvis.setConversationModel(conversation.id, next);
@@ -141,13 +148,13 @@ function ChatPage() {
           </Button>
         </div>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <ProviderPicker value={providerId} onChange={setProviderId} />
+          <ProviderPicker value={selectedProviderId} onChange={changeProvider} />
           <ModelPicker providerId={providerId} value={modelId} onChange={changeModel} />
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs leading-relaxed text-muted-foreground">
           <StatusBadge status="awaiting_setup" />
           <span>
-            O chat usa OpenRouter no servidor. Configure OPENROUTER_API_KEY para habilitar respostas reais.
+            OpenRouter e FreeLLMAPI são chamados exclusivamente pelo servidor. Selecione o provedor e configure as respectivas variáveis secretas para habilitar respostas reais.
           </span>
         </div>
       </header>
