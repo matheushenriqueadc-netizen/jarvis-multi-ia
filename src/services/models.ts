@@ -12,7 +12,10 @@ export interface ModelInfo {
   description: string;
 }
 
-export const PROVIDERS: readonly ProviderInfo[] = [\n  { id: "openrouter", name: "OpenRouter" },\n  { id: "freellmapi", name: "FreeLLMAPI" },\n];
+export const PROVIDERS: readonly ProviderInfo[] = [
+  { id: "openrouter", name: "OpenRouter" },
+  { id: "freellmapi", name: "FreeLLMAPI" },
+];
 
 /**
  * Catálogo de DEMONSTRAÇÃO. Serve para exercitar o seletor de modelos.
@@ -60,6 +63,13 @@ export const DEMO_MODELS: readonly ModelInfo[] = [
     vendor: "DeepSeek",
     providerId: "openrouter",
     description: "Código e raciocínio",
+  },
+  {
+    id: "auto",
+    name: "Automático (roteamento inteligente)",
+    vendor: "FreeLLMAPI",
+    providerId: "freellmapi",
+    description: "Escolhe automaticamente um modelo disponível e tenta alternativas em caso de falha",
   },
   {
     id: "nvidia/nemotron-3-ultra-550b-a55b:free",
