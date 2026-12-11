@@ -60,3 +60,17 @@ bun run build
 ```
 
 O workflow de CI executa testes e build em Pull Requests e em atualizações de `main` e da branch de desenvolvimento.
+
+
+## FreeLLMAPI (opcional)
+
+O JARVIS pode usar uma instância **FreeLLMAPI hospedada separadamente** como provedor de roteamento automático. No seletor do chat, escolha **FreeLLMAPI → Automático**. O servidor encaminha a solicitação autenticada para `/v1/chat/completions` usando o modelo `auto`.
+
+Configure no ambiente exclusivamente server-side:
+
+- `FREELLMAPI_BASE_URL`: URL HTTPS pública da instância (por exemplo, `https://llm.seudominio.com`, sem o sufixo `/v1`).
+- `FREELLMAPI_API_KEY`: chave unificada gerada na página Keys do FreeLLMAPI.
+
+Apenas HTTP em `localhost`/loopback é aceito para desenvolvimento local. Não use `VITE_*` para essas variáveis e nunca envie a chave ao navegador ou ao repositório. A instância FreeLLMAPI deve ficar atrás de HTTPS e autenticação; não exponha seu painel administrativo diretamente à internet.
+
+**Importante:** o FreeLLMAPI documenta sua instalação como single-user. O token configurado é compartilhado pelas solicitações do JARVIS. Antes de disponibilizar cadastro público ou vários usuários, implemente limites de uso por conta e isolamento de quotas. A integração não instala nem hospeda o FreeLLMAPI automaticamente.
