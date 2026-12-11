@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { DEFAULT_MODEL_ID, getModel, isKnownModel, modelsForProvider } from "@/services/models";
+import { DEFAULT_MODEL_ID, getModel, isKnownModel, isSelectableModel, modelsForProvider } from "@/services/models";
 
 describe("Nemotron model catalog", () => {
   it("includes the free Nemotron 3 Ultra OpenRouter model", () => {
@@ -48,5 +48,19 @@ describe("OpenRouter free routing", () => {
       providerId: "openrouter",
     });
     expect(isKnownModel("openrouter/free")).toBe(true);
+  });
+});
+
+describe("free-only selectable catalog", () => {
+  it("keeps legacy paid models readable but prevents selecting them", () => {
+    expect(getModel("openai/gpt-4o-mini")?.name).toBe("GPT-4o mini");
+    expect(isKnownModel("openai/gpt-4o-mini")).toBe(true);
+    expect(isSelectableModel("openai/gpt-4o-mini")).toBe(false);
+    expect(modelsForProvider("openrouter").some((model) => model.id === "openai/gpt-4o-mini")).toBe(false);
+  });
+
+  it("allows the curated free models", () => {
+    expect(isSelectableModel("openrouter/free")).toBe(true);
+    expect(isSelectableModel("nvidia/nemotron-3-ultra-550b-a55b:free")).toBe(true);
   });
 });
