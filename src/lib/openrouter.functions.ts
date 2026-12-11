@@ -3,6 +3,8 @@ import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { isKnownModel } from "@/services/models";
+import { requestFreeLLMAPICompletion } from "@/services/freellmapi-core";
+import { getModel } from "@/services/models";
 import { requestOpenRouterCompletion } from "@/services/openrouter-core";
 
 const chatInputSchema = z.object({
@@ -22,6 +24,22 @@ export const sendOpenRouterMessage = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     if (!isKnownModel(data.modelId)) {
       throw new Error("O modelo selecionado não está disponível no catálogo.");
+    }
+
+    const model = getModel(data.modelId);
+    if (model?.providerId === "freellmapi") {
+      const apiKey = process.env.FREELLMAPI_API_KEY;
+      const baseUrl = process.env.FREELLMAPI_BASE_URL;
+      if (!apiKey || !baseUrl) {
+        throw new Error("FreeLLMAPI ainda não está configurado. Adicione FREELLMAPI_BASE_URL e FREELLMAPI_API_KEY aos segredos do servidor.");
+      }
+      const result = await requestFreeLLMAPICompletion({
+        baseUrl,
+        apiKey,
+        modelId: data.modelId,
+        messages: data.messages,
+      });
+      return { ...result, demo: false as const };
     }
 
     const apiKey = process.env.OPENROUTER_API_KEY;
