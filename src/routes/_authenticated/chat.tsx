@@ -11,7 +11,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { pageHead } from "@/lib/seo";
 import { cn } from "@/lib/utils";
-import { DEMO_ERROR_COMMAND } from "@/services/mock-chat-adapter";
 import { getModel, PROVIDERS } from "@/services/models";
 import { MESSAGE_MAX_LENGTH, messageInputSchema } from "@/services/validation";
 import { jarvis, useJarvis, type Message } from "@/store/jarvis-store";
@@ -146,9 +145,9 @@ function ChatPage() {
           <ModelPicker providerId={providerId} value={modelId} onChange={changeModel} />
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs leading-relaxed text-muted-foreground">
-          <StatusBadge status="demo" />
+          <StatusBadge status="awaiting_setup" />
           <span>
-            As respostas são simuladas: nenhuma IA é consultada até o OpenRouter ser configurado.
+            O chat usa OpenRouter no servidor. Configure OPENROUTER_API_KEY para habilitar respostas reais.
           </span>
         </div>
       </header>
@@ -166,8 +165,7 @@ function ChatPage() {
             <JarvisLogo className="size-14 text-primary" />
             <p className="font-display text-lg font-semibold">Como posso ajudar?</p>
             <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
-              Escreva uma mensagem para testar a conversa. Para ver como um erro aparece, envie{" "}
-              <code className="font-mono text-foreground">{DEMO_ERROR_COMMAND}</code>.
+              Escolha um modelo e envie uma mensagem. O servidor valida sua sessão antes de consultar o provedor.
             </p>
           </div>
         ) : null}
