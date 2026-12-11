@@ -290,8 +290,9 @@ function SettingsPage() {
         <SecretFieldPreview label="Chave unificada do FreeLLMAPI" envVar="FREELLMAPI_API_KEY" />
         <p className="text-xs leading-relaxed text-muted-foreground">
           Configure os dois segredos no servidor. O JARVIS usa o modelo “auto” para deixar o roteador
-          escolher entre os modelos disponíveis. Não exponha o painel administrativo do FreeLLMAPI
-          diretamente à internet.
+          escolher entre os modelos disponíveis. A instalação do FreeLLMAPI é single-user e a chave
+          será compartilhada pelo servidor; não habilite cadastro público sem quotas por usuário.
+          Não exponha o painel administrativo diretamente à internet.
         </p>
       </Section>
 
