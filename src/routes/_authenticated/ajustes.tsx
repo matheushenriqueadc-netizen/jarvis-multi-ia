@@ -26,6 +26,7 @@ import { Switch } from "@/components/ui/switch";
 import { useSignOut } from "@/hooks/use-sign-out";
 import { pageHead } from "@/lib/seo";
 import { getServerSession } from "@/lib/session.functions";
+import { sendZapierEvent } from "@/lib/zapier.functions";
 import { INTEGRATIONS, type IntegrationInfo } from "@/services/integrations";
 import type { IntegrationStatus } from "@/services/types";
 import { displayNameSchema } from "@/services/validation";
@@ -208,6 +209,50 @@ function AccountSection() {
   );
 }
 
+
+function ZapierSetup() {
+  const sendEvent = useServerFn(sendZapierEvent);
+  const [testing, setTesting] = useState(false);
+
+  async function testConnection() {
+    setTesting(true);
+    try {
+      await sendEvent({
+        data: {
+          event: "jarvis.test",
+          payload: { source: "JARVIS Multi-IA", event: "connection_test" },
+        },
+      });
+      toast.success("Evento de teste enviado ao Zapier.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Não foi possível testar o Zapier.");
+    } finally {
+      setTesting(false);
+    }
+  }
+
+  return (
+    <div className="space-y-3">
+      <SecretFieldPreview label="Endereço do webhook do Zapier" envVar="ZAPIER_WEBHOOK_URL" />
+      <div className="rounded-sm border border-border bg-background/40 p-3 text-sm leading-relaxed">
+        <p className="font-medium">Como ativar</p>
+        <ol className="mt-2 list-decimal space-y-1 pl-5 text-muted-foreground">
+          <li>No Zapier, crie um Zap com o gatilho Webhooks by Zapier → Catch Hook.</li>
+          <li>Copie a URL gerada e salve no ambiente do servidor como ZAPIER_WEBHOOK_URL.</li>
+          <li>Adicione uma ação ao Zap e publique-o.</li>
+          <li>Volte aqui e envie um teste para validar a entrega.</li>
+        </ol>
+      </div>
+      <Button type="button" variant="outline" onClick={() => void testConnection()} disabled={testing}>
+        {testing ? "Enviando teste..." : "Testar conexão com Zapier"}
+      </Button>
+      <p className="text-xs text-muted-foreground">
+        O teste envia apenas um evento técnico. Conversas e mensagens não são compartilhadas automaticamente.
+      </p>
+    </div>
+  );
+}
+
 function SettingsPage() {
   const { conversations } = useJarvis();
   const usage = usageSummary(conversations);
@@ -237,10 +282,10 @@ function SettingsPage() {
       <Section
         id="sec-zapier"
         title="Zapier"
-        description="Permitirá disparar automações a partir das conversas. Nenhuma automação está ativa."
+        description="Dispara eventos por webhook seguro. As automações só recebem dados quando uma ação é solicitada."
         status={zapier.status}
       >
-        <SecretFieldPreview label="Endereço do webhook do Zapier" envVar={zapier.envVar} />
+        <ZapierSetup />
       </Section>
 
       <Section
