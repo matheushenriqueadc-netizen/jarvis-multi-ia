@@ -22,6 +22,7 @@ Painel pessoal em português do Brasil para conversar com modelos de IA em uma i
 - A saída está limitada a 2.048 tokens.
 - Nemotron 3 Ultra está listado como `nvidia/nemotron-3-ultra-550b-a55b:free`; disponibilidade e limites gratuitos dependem do OpenRouter e podem mudar.
 - O catálogo atual é estático/de demonstração; não é uma listagem dinâmica do catálogo OpenRouter.
+- Novas conversas usam `openrouter/free`, o roteador gratuito automático do OpenRouter. Ele escolhe um modelo gratuito disponível, sujeito a limites de uso e disponibilidade.
 
 ## Glama MCP directory
 
