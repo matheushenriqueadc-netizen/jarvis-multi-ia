@@ -257,6 +257,7 @@ function SettingsPage() {
   const { conversations } = useJarvis();
   const usage = usageSummary(conversations);
   const openrouter = integration("openrouter");
+  const freellmapi = integration("freellmapi");
   const zapier = integration("zapier");
   const glama = integration("glama");
 
@@ -277,6 +278,21 @@ function SettingsPage() {
         status={openrouter.status}
       >
         <SecretFieldPreview label="Chave de API do OpenRouter" envVar={openrouter.envVar} />
+      </Section>
+
+      <Section
+        id="sec-freellmapi"
+        title="FreeLLMAPI"
+        description="Roteia solicitações para provedores compatíveis e tenta alternativas quando um modelo falha. Requer uma instância FreeLLMAPI hospedada e protegida."
+        status={freellmapi.status}
+      >
+        <SecretFieldPreview label="URL base HTTPS do FreeLLMAPI" envVar="FREELLMAPI_BASE_URL" />
+        <SecretFieldPreview label="Chave unificada do FreeLLMAPI" envVar="FREELLMAPI_API_KEY" />
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          Configure os dois segredos no servidor. O JARVIS usa o modelo “auto” para deixar o roteador
+          escolher entre os modelos disponíveis. Não exponha o painel administrativo do FreeLLMAPI
+          diretamente à internet.
+        </p>
       </Section>
 
       <Section
