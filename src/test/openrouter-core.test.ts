@@ -52,6 +52,6 @@ describe("requestOpenRouterCompletion", () => {
       modelId: "nvidia/nemotron-3-ultra-550b-a55b:free",
       messages: [{ role: "user", content: "Olá" }],
       fetcher,
-    })).rejects.toThrow("OpenRouter recusou a solicitação");
+    })).rejects.toThrow("OpenRouter recusou a autenticação");
   });
 });
