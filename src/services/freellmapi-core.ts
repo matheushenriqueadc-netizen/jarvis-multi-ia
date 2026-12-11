@@ -100,5 +100,12 @@ export async function requestFreeLLMAPICompletion({
     throw new Error("O modelo do FreeLLMAPI retornou uma resposta vazia ou em formato não suportado.");
   }
 
-  return { content: content.trim(), modelId };
+  const selectedModelId = (payload as { model?: unknown }).model;
+  return {
+    content: content.trim(),
+    modelId:
+      typeof selectedModelId === "string" && selectedModelId.trim()
+        ? selectedModelId
+        : modelId,
+  };
 }
