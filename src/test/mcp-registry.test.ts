@@ -52,7 +52,7 @@ describe("MCP tool registry", () => {
 
   it("rejects unknown tools and malformed input", () => {
     expect(getMcpTool("system.exec")).toBeUndefined();
-    expect(() => validateMcpToolInput("system.exec", {})).toThrow("não permitido");
+    expect(() => validateMcpToolInput("system.exec", {})).toThrow("não é permitida");
     expect(() => validateMcpToolInput("jarvis.send_zapier_event", {
       event: "jarvis.test",
       payload: "not-an-object",
