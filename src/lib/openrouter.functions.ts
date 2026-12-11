@@ -2,9 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { isKnownModel } from "@/services/models";
+import { getModel, isKnownModel } from "@/services/models";
 import { requestFreeLLMAPICompletion } from "@/services/freellmapi-core";
-import { getModel } from "@/services/models";
 import { requestOpenRouterCompletion } from "@/services/openrouter-core";
 
 const chatInputSchema = z.object({
