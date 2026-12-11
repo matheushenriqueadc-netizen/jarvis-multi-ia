@@ -1,10 +1,11 @@
 import { GLAMA_STATUS } from "./glama";
+import { FREELLMAPI_STATUS } from "./freellmapi";
 import { OPENROUTER_STATUS } from "./openrouter";
 import type { IntegrationStatus } from "./types";
 import { ZAPIER_STATUS } from "./zapier";
 
 export interface IntegrationInfo {
-  id: "openrouter" | "zapier" | "glama";
+  id: "openrouter" | "freellmapi" | "zapier" | "glama";
   name: string;
   purpose: string;
   status: IntegrationStatus;
