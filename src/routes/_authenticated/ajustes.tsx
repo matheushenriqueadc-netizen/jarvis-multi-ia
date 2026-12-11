@@ -26,6 +26,9 @@ import { Switch } from "@/components/ui/switch";
 import { useSignOut } from "@/hooks/use-sign-out";
 import { pageHead } from "@/lib/seo";
 import { getServerSession } from "@/lib/session.functions";
+import { searchGlamaDirectory } from "@/lib/glama.functions";
+import { sendZapierEvent } from "@/lib/zapier.functions";
+import type { GlamaServerSearchResult } from "@/services/glama-core";
 import { INTEGRATIONS, type IntegrationInfo } from "@/services/integrations";
 import type { IntegrationStatus } from "@/services/types";
 import { displayNameSchema } from "@/services/validation";
@@ -179,7 +182,7 @@ function AccountSection() {
     <Section
       id="sec-conta"
       title="Conta"
-      description="Entrar na conta protege o acesso ao app. Isso não conecta nenhuma IA: o chat continua em modo demonstração."
+      description="Gerencie sua sessão e confirme que o servidor reconhece sua conta."
     >
       <dl className="space-y-3 text-sm">
         <div>
@@ -208,10 +211,133 @@ function AccountSection() {
   );
 }
 
+
+function ZapierSetup() {
+  const sendEvent = useServerFn(sendZapierEvent);
+  const [testing, setTesting] = useState(false);
+
+  async function testConnection() {
+    setTesting(true);
+    try {
+      await sendEvent({
+        data: {
+          event: "jarvis.test",
+          payload: { source: "JARVIS Multi-IA", event: "connection_test" },
+        },
+      });
+      toast.success("Evento de teste enviado ao Zapier.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Não foi possível testar o Zapier.");
+    } finally {
+      setTesting(false);
+    }
+  }
+
+  return (
+    <div className="space-y-3">
+      <SecretFieldPreview label="Endereço do webhook do Zapier" envVar="ZAPIER_WEBHOOK_URL" />
+      <div className="rounded-sm border border-border bg-background/40 p-3 text-sm leading-relaxed">
+        <p className="font-medium">Como ativar</p>
+        <ol className="mt-2 list-decimal space-y-1 pl-5 text-muted-foreground">
+          <li>No Zapier, crie um Zap com o gatilho Webhooks by Zapier → Catch Hook.</li>
+          <li>Copie a URL gerada e salve no ambiente do servidor como ZAPIER_WEBHOOK_URL.</li>
+          <li>Adicione uma ação ao Zap e publique-o.</li>
+          <li>Volte aqui e envie um teste para validar a entrega.</li>
+        </ol>
+      </div>
+      <Button type="button" variant="outline" onClick={() => void testConnection()} disabled={testing}>
+        {testing ? "Enviando teste..." : "Testar conexão com Zapier"}
+      </Button>
+      <p className="text-xs text-muted-foreground">
+        O teste envia apenas um evento técnico. Conversas e mensagens não são compartilhadas automaticamente.
+      </p>
+    </div>
+  );
+}
+
+function GlamaDirectorySearch() {
+  const searchDirectory = useServerFn(searchGlamaDirectory);
+  const [query, setQuery] = useState("");
+  const [servers, setServers] = useState<GlamaServerSearchResult[]>([]);
+  const [searching, setSearching] = useState(false);
+
+  async function search() {
+    if (query.trim().length < 2) {
+      toast.error("Digite pelo menos dois caracteres para pesquisar.");
+      return;
+    }
+    setSearching(true);
+    try {
+      const result = await searchDirectory({ data: { query } });
+      setServers(result.servers);
+      if (result.servers.length === 0) toast.info("Nenhum servidor MCP encontrado.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Não foi possível pesquisar no Glama.");
+    } finally {
+      setSearching(false);
+    }
+  }
+
+  return (
+    <div className="space-y-3">
+      <div className="flex gap-2">
+        <Input
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") void search();
+          }}
+          maxLength={120}
+          placeholder="Ex.: browser automation, GitHub, database"
+          aria-label="Pesquisar servidores MCP no Glama"
+        />
+        <Button type="button" variant="outline" onClick={() => void search()} disabled={searching}>
+          {searching ? "Pesquisando..." : "Pesquisar"}
+        </Button>
+      </div>
+      <p className="text-xs text-muted-foreground">
+        Descoberta apenas: pesquisar não instala nem executa ferramentas MCP. Cada resultado abre sua listagem oficial.
+      </p>
+      {servers.length > 0 ? (
+        <ul className="space-y-2">
+          {servers.map((server) => (
+            <li key={server.id} className="rounded-sm border border-border bg-background/40 p-3">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <a href={server.url} target="_blank" rel="noreferrer" className="font-medium text-primary underline underline-offset-4">
+                  {server.name}
+                </a>
+                {server.isBoosted ? (
+                  <span className="text-xs text-muted-foreground">Destaque patrocinado</span>
+                ) : null}
+              </div>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{server.description}</p>
+              <p className="mt-2 text-xs text-muted-foreground">
+                {server.toolNames.length} ferramentas
+                {server.license ? ` · licença ${server.license}` : ""}
+                {server.qualityScore !== null ? ` · qualidade do schema ${server.qualityScore}/5` : ""}
+              </p>
+              {server.repositoryUrl ? (
+                <a href={server.repositoryUrl} target="_blank" rel="noreferrer" className="mt-2 inline-block text-xs text-primary underline underline-offset-4">
+                  Repositório
+                </a>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <p className="text-xs text-muted-foreground">
+        Dados do diretório: <a href="https://glama.ai" target="_blank" rel="noreferrer" className="underline underline-offset-4">Glama</a>.
+        A pontuação de qualidade avalia definições de ferramentas, não segurança nem disponibilidade.
+      </p>
+    </div>
+  );
+}
+
 function SettingsPage() {
   const { conversations } = useJarvis();
   const usage = usageSummary(conversations);
   const openrouter = integration("openrouter");
+  const freellmapi = integration("freellmapi");
   const zapier = integration("zapier");
   const glama = integration("glama");
 
@@ -220,7 +346,7 @@ function SettingsPage() {
       <PageHeader
         eyebrow="Ajustes"
         title="Configurações"
-        description="Nenhuma integração está conectada ainda. Os campos de chave estão desativados: este aplicativo não coleta nem guarda chaves no navegador."
+        description="Configure integrações no servidor. As chaves nunca são coletadas nem armazenadas neste navegador."
       />
 
       <AccountSection />
@@ -235,21 +361,38 @@ function SettingsPage() {
       </Section>
 
       <Section
+        id="sec-freellmapi"
+        title="FreeLLMAPI"
+        description="Roteia solicitações para provedores compatíveis e tenta alternativas quando um modelo falha. Requer uma instância FreeLLMAPI hospedada e protegida."
+        status={freellmapi.status}
+      >
+        <SecretFieldPreview label="URL base HTTPS do FreeLLMAPI" envVar="FREELLMAPI_BASE_URL" />
+        <SecretFieldPreview label="Chave unificada do FreeLLMAPI" envVar="FREELLMAPI_API_KEY" />
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          Configure os dois segredos no servidor. O JARVIS usa o modelo “auto” para deixar o roteador
+          escolher entre os modelos disponíveis. A instalação do FreeLLMAPI é single-user e a chave
+          será compartilhada pelo servidor; não habilite cadastro público sem quotas por usuário.
+          Não exponha o painel administrativo diretamente à internet.
+        </p>
+      </Section>
+
+      <Section
         id="sec-zapier"
         title="Zapier"
-        description="Permitirá disparar automações a partir das conversas. Nenhuma automação está ativa."
+        description="Dispara eventos por webhook seguro. As automações só recebem dados quando uma ação é solicitada."
         status={zapier.status}
       >
-        <SecretFieldPreview label="Endereço do webhook do Zapier" envVar={zapier.envVar} />
+        <ZapierSetup />
       </Section>
 
       <Section
         id="sec-glama"
         title="Glama"
-        description="Será usado para consultar a lista atualizada de modelos. Hoje o app mostra um catálogo de exemplo."
+        description="Pesquise servidores MCP no diretório Glama. A busca exige GLAMA_API_KEY; descobrir um servidor não o instala nem executa."
         status={glama.status}
       >
         <SecretFieldPreview label="Chave de API do Glama" envVar={glama.envVar} />
+        <GlamaDirectorySearch />
       </Section>
 
       <Section

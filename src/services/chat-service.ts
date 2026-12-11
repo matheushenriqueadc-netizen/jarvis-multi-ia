@@ -1,12 +1,7 @@
-import { createMockChatAdapter } from "./mock-chat-adapter";
+import { openRouterChatAdapter } from "./openrouter";
 import type { ChatAdapter } from "./types";
 
-const mockAdapter = createMockChatAdapter();
-
-/**
- * Ponto único de troca do adaptador de chat.
- * Enquanto o OpenRouter não estiver configurado e validado no servidor, devolve o mock.
- */
+/** Todas as conversas usam OpenRouter; sem segredo no servidor, a função retorna erro explícito. */
 export function getChatAdapter(): ChatAdapter {
-  return mockAdapter;
+  return openRouterChatAdapter;
 }

@@ -22,7 +22,7 @@ export function ProviderPicker({
       <SelectContent>
         {PROVIDERS.map((p) => (
           <SelectItem key={p.id} value={p.id}>
-            {p.name} · não configurado
+            {p.name}
           </SelectItem>
         ))}
       </SelectContent>
