@@ -180,7 +180,7 @@ function AccountSection() {
     <Section
       id="sec-conta"
       title="Conta"
-      description="Entrar na conta protege o acesso ao app. Isso não conecta nenhuma IA: o chat continua em modo demonstração."
+      description="Gerencie sua sessão e confirme que o servidor reconhece sua conta."
     >
       <dl className="space-y-3 text-sm">
         <div>
@@ -265,7 +265,7 @@ function SettingsPage() {
       <PageHeader
         eyebrow="Ajustes"
         title="Configurações"
-        description="Nenhuma integração está conectada ainda. Os campos de chave estão desativados: este aplicativo não coleta nem guarda chaves no navegador."
+        description="Configure integrações no servidor. As chaves nunca são coletadas nem armazenadas neste navegador."
       />
 
       <AccountSection />
@@ -291,7 +291,7 @@ function SettingsPage() {
       <Section
         id="sec-glama"
         title="Glama"
-        description="Será usado para consultar a lista atualizada de modelos. Hoje o app mostra um catálogo de exemplo."
+        description="A integração Glama ainda não está ativa; o catálogo disponível no momento é estático e não representa disponibilidade em tempo real."
         status={glama.status}
       >
         <SecretFieldPreview label="Chave de API do Glama" envVar={glama.envVar} />
