@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 import { z } from "zod";
 
 import { getChatAdapter } from "@/services/chat-service";
-import { DEFAULT_MODEL_ID, isKnownModel } from "@/services/models";
+import { DEFAULT_MODEL_ID, isSelectableModel } from "@/services/models";
 import type { ChatAdapter } from "@/services/types";
 
 /**
@@ -84,8 +84,12 @@ function load(): void {
     const prefs = parsed.data.prefs;
     state = {
       ...EMPTY_STATE,
-      conversations: parsed.data.conversations,
-      prefs: isKnownModel(prefs.defaultModelId)
+      conversations: parsed.data.conversations.map((conversation) =>
+        isSelectableModel(conversation.modelId)
+          ? conversation
+          : { ...conversation, modelId: DEFAULT_MODEL_ID },
+      ),
+      prefs: isSelectableModel(prefs.defaultModelId)
         ? prefs
         : { ...prefs, defaultModelId: DEFAULT_MODEL_ID },
     };
@@ -210,7 +214,7 @@ export const jarvis = {
     const conversation: Conversation = {
       id: newId(),
       title: "Nova conversa",
-      modelId: isKnownModel(modelId) ? modelId : DEFAULT_MODEL_ID,
+      modelId: isSelectableModel(modelId) ? modelId : DEFAULT_MODEL_ID,
       createdAt: now,
       updatedAt: now,
       messages: [],
@@ -257,7 +261,7 @@ export const jarvis = {
   },
 
   setConversationModel(id: string, modelId: string): void {
-    if (!isKnownModel(modelId)) return;
+    if (!isSelectableModel(modelId)) return;
     updateConversation(id, (c) => ({ ...c, modelId }));
   },
 

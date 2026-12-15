@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { createMockChatAdapter } from "@/services/mock-chat-adapter";
 import { DEFAULT_MODEL_ID } from "@/services/models";
 import { messageInputSchema } from "@/services/validation";
-import { jarvis, searchConversations, type Conversation } from "@/store/jarvis-store";
+import { DEFAULT_PREFS, jarvis, searchConversations, type Conversation } from "@/store/jarvis-store";
 
 const adapter = createMockChatAdapter({ delayMs: 0 });
 const STORAGE_KEY = "jarvis-multi-ia.v1";
@@ -42,9 +42,45 @@ describe("conversas em modo demonstração", () => {
 
   it("usa o modelo escolhido na conversa", async () => {
     const id = jarvis.createConversation(DEFAULT_MODEL_ID);
-    jarvis.setConversationModel(id, "anthropic/claude-3.5-sonnet");
+    jarvis.setConversationModel(id, "meta/muse-ember-1.1:free");
     await jarvis.sendMessage(id, "Olá", adapter);
-    expect(stored().conversations[0]?.messages[1]?.modelId).toBe("anthropic/claude-3.5-sonnet");
+    expect(stored().conversations[0]?.messages[1]?.modelId).toBe("meta/muse-ember-1.1:free");
+  });
+
+  it("moves saved paid-model defaults and conversations to the free router", () => {
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        conversations: [
+          {
+            id: "legacy-conversation",
+            title: "Old chat",
+            modelId: "openai/gpt-4o-mini",
+            createdAt: 1,
+            updatedAt: 1,
+            messages: [
+              {
+                id: "legacy-message",
+                role: "assistant",
+                content: "Old answer",
+                createdAt: 1,
+                demo: false,
+                modelId: "openai/gpt-4o-mini",
+              },
+            ],
+          },
+        ],
+        prefs: { ...DEFAULT_PREFS, defaultModelId: "openai/gpt-4o-mini" },
+      }),
+    );
+
+    jarvis.createConversation(DEFAULT_MODEL_ID);
+
+    const legacy = stored().conversations.find(
+      (conversation) => conversation.id === "legacy-conversation",
+    );
+    expect(legacy?.modelId).toBe(DEFAULT_MODEL_ID);
+    expect(legacy?.messages[0]?.modelId).toBe("openai/gpt-4o-mini");
   });
 
   it("nunca grava nada além de conversas e preferências", async () => {

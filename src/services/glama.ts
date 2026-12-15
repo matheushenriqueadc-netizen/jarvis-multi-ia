@@ -2,9 +2,9 @@ import { DEMO_MODELS, type ModelInfo } from "./models";
 import type { IntegrationStatus } from "./types";
 
 /**
- * Glama (consulta de modelos) — AINDA NÃO INTEGRADO.
- * Hoje devolve o catálogo de demonstração. A consulta real deve acontecer em uma função de
- * servidor usando GLAMA_API_KEY e devolver ao navegador apenas a lista de modelos.
+ * O catálogo local de modelos permanece em demonstração.
+ * A pesquisa do diretório de servidores MCP Glama é implementada separadamente em glama-core
+ * e glama.functions, usando GLAMA_API_KEY exclusivamente no servidor.
  */
 export const GLAMA_STATUS: IntegrationStatus = "not_configured";
 

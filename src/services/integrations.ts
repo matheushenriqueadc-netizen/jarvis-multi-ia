@@ -1,10 +1,11 @@
 import { GLAMA_STATUS } from "./glama";
+import { FREELLMAPI_STATUS } from "./freellmapi";
 import { OPENROUTER_STATUS } from "./openrouter";
 import type { IntegrationStatus } from "./types";
 import { ZAPIER_STATUS } from "./zapier";
 
 export interface IntegrationInfo {
-  id: "openrouter" | "zapier" | "glama";
+  id: "openrouter" | "freellmapi" | "zapier" | "glama";
   name: string;
   purpose: string;
   status: IntegrationStatus;
@@ -21,6 +22,13 @@ export const INTEGRATIONS: readonly IntegrationInfo[] = [
     envVar: "OPENROUTER_API_KEY",
   },
   {
+    id: "freellmapi",
+    name: "FreeLLMAPI",
+    purpose: "Roteamento automático e fallback entre provedores",
+    status: FREELLMAPI_STATUS,
+    envVar: "FREELLMAPI_BASE_URL + FREELLMAPI_API_KEY",
+  },
+  {
     id: "zapier",
     name: "Zapier",
     purpose: "Automações",
@@ -30,7 +38,7 @@ export const INTEGRATIONS: readonly IntegrationInfo[] = [
   {
     id: "glama",
     name: "Glama",
-    purpose: "Consulta de modelos",
+    purpose: "Busca no diretório de servidores MCP",
     status: GLAMA_STATUS,
     envVar: "GLAMA_API_KEY",
   },

@@ -1,12 +1,8 @@
-import type { IntegrationStatus } from "./types";
-import { IntegrationNotConfiguredError } from "./types";
+import { sendZapierEvent } from "@/lib/zapier.functions";
 
-/**
- * Zapier — AINDA NÃO INTEGRADO.
- * O endereço do webhook é um segredo (ZAPIER_WEBHOOK_URL) e só pode ser usado por uma
- * função de servidor. Nenhuma automação é disparada nesta versão.
- */
-export const ZAPIER_STATUS: IntegrationStatus = "not_configured";
+import type { IntegrationStatus } from "./types";
+
+export const ZAPIER_STATUS: IntegrationStatus = "awaiting_setup";
 
 export interface AutomationInfo {
   id: string;
@@ -14,9 +10,19 @@ export interface AutomationInfo {
 }
 
 export function listAutomations(): Promise<AutomationInfo[]> {
-  return Promise.resolve([]);
+  return Promise.resolve([
+    { id: "jarvis.test", name: "Teste de conexão" },
+    { id: "conversation.completed", name: "Evento de conversa concluída" },
+  ]);
 }
 
-export function triggerAutomation(_id: string, _payload: Record<string, unknown>): Promise<never> {
-  return Promise.reject(new IntegrationNotConfiguredError("Zapier"));
+/** Dispara um evento explicitamente solicitado; não envia conversas automaticamente. */
+export async function triggerAutomation(
+  id: string,
+  payload: Record<string, unknown>,
+): Promise<{ delivered: true; event: string }> {
+  if (id !== "jarvis.test" && id !== "conversation.completed") {
+    throw new Error("Evento de automação não reconhecido.");
+  }
+  return sendZapierEvent({ data: { event: id, payload } });
 }
